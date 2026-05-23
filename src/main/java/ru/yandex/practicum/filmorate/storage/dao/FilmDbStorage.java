@@ -42,7 +42,7 @@ public class FilmDbStorage implements FilmStorage {
             SELECT * FROM films
             """;
 
-    private final static String GET_SORT_BY_YEARS_QUERY =
+    private static final String GET_SORT_BY_YEARS_QUERY =
             """ 
                     SELECT DISTINCT f.*
                     FROM films f
@@ -50,7 +50,7 @@ public class FilmDbStorage implements FilmStorage {
                     WHERE fd.director_id = ?
                     ORDER BY f.releaseDate
                     """;
-    private final static String GET_SORT_BY_YEARS_LIKES =
+    private static final String GET_SORT_BY_YEARS_LIKES =
             """
                     SELECT f.*
                     FROM films f

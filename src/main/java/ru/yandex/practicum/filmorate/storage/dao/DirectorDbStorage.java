@@ -15,16 +15,16 @@ public class DirectorDbStorage extends BaseRepository<Director> implements Direc
     private static final String GET_ALL_QUERY = """
             SELECT * FROM directors
             """;
-    private final static String GET_BY_ID_QUERY = """
+    private static final String GET_BY_ID_QUERY = """
             SELECT * FROM directors WHERE id = ?
             """;
-    private final static String CREATE_QUERY = """
+    private static final String CREATE_QUERY = """
             INSERT INTO directors (name) VALUES (?);
             """;
-    private final static String UPDATE_QUERY = """
+    private static final String UPDATE_QUERY = """
             UPDATE directors SET name = ? WHERE id = ?
             """;
-    private final static String DELETE_BY_ID_QUERY = """
+    private static final String DELETE_BY_ID_QUERY = """
             DELETE FROM directors WHERE id = ?
             """;
 
