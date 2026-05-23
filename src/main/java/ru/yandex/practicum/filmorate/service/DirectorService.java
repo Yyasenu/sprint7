@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.service;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.expection.ConditionsNotMetException;
+import ru.yandex.practicum.filmorate.expection.DatabaseException;
 import ru.yandex.practicum.filmorate.expection.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.storage.DirectorStorage;
@@ -50,7 +51,7 @@ public class DirectorService {
         boolean deleted = directorStorage.deleteDirector(directorId);
 
         if (!deleted) {
-            throw new NotFoundException("Директор не найден");
+            throw new DatabaseException("Не удалось удалить режиссёра");
         }
     }
 
