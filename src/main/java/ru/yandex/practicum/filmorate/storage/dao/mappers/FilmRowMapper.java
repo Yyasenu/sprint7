@@ -24,20 +24,17 @@ public class FilmRowMapper implements RowMapper<Film> {
                 JOIN films_genre fg ON g.id = fg.genre_id
                 WHERE fg.films_id = ?
             """;
-
     private static final String LIKES_BY_FILM_QUERY = """
                 SELECT fl.users_id
                 FROM films_likes fl
                 WHERE fl.films_id = ?
             """;
-
     private static final String RATING_BY_FILM_QUERY = """
                     SELECT r.id, r.name
                     FROM rating r
                     JOIN films_rating fr ON r.id = fr.rating_id
                     WHERE fr.films_id = ?
                     """;
-
     private static final String DIRECTOR_BY_FILM_QUERY = """
                     SELECT d.id, d.name
                     FROM directors d

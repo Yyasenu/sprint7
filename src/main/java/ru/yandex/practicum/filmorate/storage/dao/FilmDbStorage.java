@@ -41,8 +41,7 @@ public class FilmDbStorage implements FilmStorage {
     private static final String GET_ALL_QUERY = """
             SELECT * FROM films
             """;
-
-    private static final String GET_SORT_BY_YEARS_QUERY = """ 
+    private static final String GET_SORT_BY_YEARS_QUERY = """
                     SELECT DISTINCT f.*
                     FROM films f
                     JOIN film_directors fd ON f.id = fd.film_id
