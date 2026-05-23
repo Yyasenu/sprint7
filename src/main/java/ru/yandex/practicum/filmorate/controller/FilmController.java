@@ -59,8 +59,7 @@ public class FilmController {
     public Collection<Film> getFilmsByDirector(
             @PathVariable long directorId,
             @RequestParam(required = false) String sortBy
-    )
-    {
+    ) {
         return filmService.getSortFilmsByDirector(directorId, sortBy);
     }
 }
