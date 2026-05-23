@@ -1,0 +1,90 @@
+package ru.yandex.practicum.filmorate.service;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import ru.yandex.practicum.filmorate.expection.ConditionsNotMetException;
+import ru.yandex.practicum.filmorate.expection.NotFoundException;
+import ru.yandex.practicum.filmorate.model.Director;
+import ru.yandex.practicum.filmorate.storage.DirectorStorage;
+
+import java.util.Collection;
+
+
+@Service
+public class DirectorService {
+    private final DirectorStorage directorStorage;
+
+    public DirectorService(@Qualifier("directorDbStorage") DirectorStorage directorStorage) {
+        this.directorStorage = directorStorage;
+    }
+
+    public Collection<Director> getAllDirectors() {
+        return directorStorage.getAllDirectors();
+    }
+
+
+    public Director getDirector(long directorId) {
+        return directorStorage.getDirectorById(directorId)
+                .orElseThrow(() ->
+                        new NotFoundException("Директор с id = " + directorId + " не найден"));
+    }
+
+    public Director createDirector(Director director) {
+        validateDirector(director);
+        return directorStorage.createDirector(director);
+    }
+
+    public Director update(Director director) {
+        if (director.getId() <= 0) {
+            throw new ConditionsNotMetException("Передан некорректный director_id");
+        }
+        checkDirectorExists(director.getId());
+        validateDirector(director);
+
+        return directorStorage.updateDirector(director);
+    }
+
+    public void delete(long directorId) {
+        checkDirectorExists(directorId);
+
+        boolean deleted = directorStorage.deleteDirector(directorId);
+
+        if (!deleted) {
+            throw new NotFoundException("Директор не найден");
+        }
+    }
+
+    private void validateDirector(Director director) {
+        if (director == null) {
+            throw new ConditionsNotMetException("Директора не существует");
+        }
+
+        if (director.getName() == null || director.getName().isBlank()) {
+            throw new ConditionsNotMetException("Имя директора не может быть пустым");
+        }
+
+        if (director.getName().length() > 100) {
+            throw new ConditionsNotMetException("Имя директора не может быть больше 100");
+        }
+
+        if (nameDirectorExist(director.getName(), director.getId())) {
+            throw new ConditionsNotMetException("Директор уже существует");
+        }
+
+    }
+
+    private void checkDirectorExists(long id) {
+        if (directorStorage.getDirectorById(id).isEmpty()) {
+            throw new NotFoundException("Директор не найден");
+        }
+    }
+
+    private boolean nameDirectorExist(String name, long id) {
+        return directorStorage.getAllDirectors().stream()
+                .anyMatch(d ->
+                        d.getName().equalsIgnoreCase(name)
+                                && d.getId() != id
+                );
+    }
+
+}

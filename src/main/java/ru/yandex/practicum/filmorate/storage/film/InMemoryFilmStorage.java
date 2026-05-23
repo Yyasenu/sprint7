@@ -7,9 +7,7 @@ import ru.yandex.practicum.filmorate.expection.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Component
@@ -39,6 +37,20 @@ public class InMemoryFilmStorage implements FilmStorage {
         Film film = getFilmById(id);
         film.getLikes().remove(userId);
         return film;
+    }
+
+    @Override
+    public Collection<Film> getSortFilmsByDirectorYear(long directorId) {
+        return films.values().stream()
+                .sorted(Comparator.comparing(Film::getReleaseDate))
+                .toList();
+    }
+
+    @Override
+    public Collection<Film> getSortFilmsByDirectorLikes(long directorId) {
+        return films.values().stream()
+                .sorted(Comparator.comparing((Film f) -> f.getLikes().size()).reversed())
+                .toList();
     }
 
     @Override

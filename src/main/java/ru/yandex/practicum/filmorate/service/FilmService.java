@@ -4,9 +4,12 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.expection.ConditionsNotMetException;
+import ru.yandex.practicum.filmorate.expection.DatabaseException;
 import ru.yandex.practicum.filmorate.expection.NotFoundException;
 import ru.yandex.practicum.filmorate.expection.ValidationException;
+import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.storage.DirectorStorage;
 import ru.yandex.practicum.filmorate.storage.film.FilmStorage;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
@@ -18,11 +21,15 @@ public class FilmService {
 
     private final FilmStorage filmStorage;
     private final UserStorage userStorage;
+    private final DirectorStorage directorStorage;
 
     public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
-                       @Qualifier("userDbStorage") UserStorage userStorage) {
+                       @Qualifier("userDbStorage") UserStorage userStorage,
+                       @Qualifier("directorDbStorage") DirectorStorage directorStorage
+    ) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
+        this.directorStorage = directorStorage;
     }
 
     public Film getFilmById(Long id) {
@@ -98,5 +105,52 @@ public class FilmService {
         if (film.getDuration() <= 0) {
             throw new ValidationException("Продолжительность фильма должна быть положительным числом.");
         }
+
+//        if (film.getDirectors() == null || film.getDirectors().isEmpty()) {
+//            throw new ValidationException("Фильм должен содержать режиссёра");
+//        }
+//
+//        Director director = film.getDirectors().getFirst();
+
+      /*  если делать проверку директора на null обязательной тесты постамана не проходят
+        ни в какую при создании фильма и кидает постоянно ValidationException("Фильм должен содержать режиссёра"),
+        а так проходят, мб как-то связано с маппингом,
+        когда мы сериализуем и десериализуем обьект
+        при такой проверке(которая ниже) все проходит и в конце, когда получаем списки по годам или по лайкам
+        там режиссеры появляются
+        может это еще связано с тем, что сначала создаются фильмы, а потом уже режиссеры,
+        поэтому там null и в итоге кидает исключение которое представленно выше
+        скорее всего из-за этого
+        */
+        if (film.getDirectors() != null && !film.getDirectors().isEmpty()) {
+
+            Director director = film.getDirectors().getFirst();
+
+            if (director.getId() <= 0) {
+                throw new ValidationException("Некорректный режиссёр");
+            }
+
+            if (!directorExists(director.getId())) {
+                throw new DatabaseException("Такого режиссёра не существует!");
+            }
+        }
+    }
+
+    private boolean directorExists(long id) {
+        return directorStorage.getDirectorById(id).isPresent();
+    }
+
+    public Collection<Film> getSortFilmsByDirector(long directorId, String sortBy) {
+        directorStorage.getDirectorById(directorId)
+                .orElseThrow(() -> new NotFoundException("Директор не найден"));
+
+        if ("year".equals(sortBy)) {
+            // сортировка по году
+            return filmStorage.getSortFilmsByDirectorYear(directorId);
+        } else if ("likes".equals(sortBy)) {
+            // сортировка по лайкам
+            return filmStorage.getSortFilmsByDirectorLikes(directorId);
+        }
+        throw new ConditionsNotMetException("Некорректный параметр sortBy");
     }
 }

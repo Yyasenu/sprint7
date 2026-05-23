@@ -17,4 +17,8 @@ public interface FilmStorage {
     public Film userLikesFilm(Long id, Long userId);
 
     public Film deleteLikesFilm(Long id, Long userId);
+
+    Collection<Film> getSortFilmsByDirectorYear(long directorId);
+
+    Collection<Film> getSortFilmsByDirectorLikes(long directorId);
 }

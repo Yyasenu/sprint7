@@ -4,16 +4,14 @@ import lombok.AllArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
+import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.model.Rating;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.List;
+import java.util.*;
 
 @Component
 @AllArgsConstructor
@@ -34,11 +32,18 @@ public class FilmRowMapper implements RowMapper<Film> {
             """;
 
     private static final String RATING_BY_FILM_QUERY = """
-                SELECT r.id, r.name
-                FROM rating r
-                JOIN films_rating fr ON r.id = fr.rating_id
-                WHERE fr.films_id = ?
-            """;
+                    SELECT r.id, r.name
+                    FROM rating r
+                    JOIN films_rating fr ON r.id = fr.rating_id
+                    WHERE fr.films_id = ?
+                    """;
+
+    private static final String DIRECTOR_BY_FILM_QUERY = """
+                    SELECT d.id, d.name
+                    FROM directors d
+                    JOIN film_directors fd ON fd.director_id = d.id
+                    WHERE fd.film_id = ?
+                    """;
 
 
     @Override
@@ -58,10 +63,14 @@ public class FilmRowMapper implements RowMapper<Film> {
         film.setLikes(new HashSet<>(users));
 
         List<Rating> rating = jdbcTemplate.query(RATING_BY_FILM_QUERY, new RatingRowMapper(), film.getId());
-        if (rating.isEmpty()) {
-            return film;
+        if (!rating.isEmpty()) {
+            film.setMpa(rating.getFirst());
         }
-        film.setMpa(rating.getFirst());
+
+        List<Director> directors = jdbcTemplate.query(DIRECTOR_BY_FILM_QUERY, new DirectorRowMapper(), film.getId());
+        directors.sort(Comparator.comparing(Director::getId));
+        film.setDirectors(directors != null ? directors : new ArrayList<>());
+
         return film;
     }
 }
