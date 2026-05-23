@@ -12,7 +12,7 @@ import java.util.Optional;
 @Repository
 public class DirectorDbStorage extends BaseRepository<Director> implements DirectorStorage {
 
-    private final static String GET_ALL_QUERY = """
+    private static final String GET_ALL_QUERY = """
             SELECT * FROM directors
             """;
     private final static String GET_BY_ID_QUERY = """
