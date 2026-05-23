@@ -9,6 +9,7 @@ import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.storage.DirectorStorage;
 
 import java.util.Collection;
+import java.util.Objects;
 
 
 @Service
@@ -27,7 +28,7 @@ public class DirectorService {
     public Director getDirector(long directorId) {
         return directorStorage.getDirectorById(directorId)
                 .orElseThrow(() ->
-                        new NotFoundException("Директор с id = " + directorId + " не найден"));
+                        new NotFoundException("Режиссер с id = " + directorId + " не найден"));
     }
 
     public Director createDirector(Director director) {
@@ -36,7 +37,7 @@ public class DirectorService {
     }
 
     public Director update(Director director) {
-        if (director.getId() <= 0) {
+        if (director.getId() == null || director.getId() <= 0) {
             throw new ConditionsNotMetException("Передан некорректный director_id");
         }
         checkDirectorExists(director.getId());
@@ -57,34 +58,34 @@ public class DirectorService {
 
     private void validateDirector(Director director) {
         if (director == null) {
-            throw new ConditionsNotMetException("Директора не существует");
+            throw new ConditionsNotMetException("Режиссера не существует");
         }
 
         if (director.getName() == null || director.getName().isBlank()) {
-            throw new ConditionsNotMetException("Имя директора не может быть пустым");
+            throw new ConditionsNotMetException("Имя режиссера не может быть пустым");
         }
 
         if (director.getName().length() > 100) {
-            throw new ConditionsNotMetException("Имя директора не может быть больше 100");
+            throw new ConditionsNotMetException("Имя режиссера не может быть больше 100");
         }
 
         if (nameDirectorExist(director.getName(), director.getId())) {
-            throw new ConditionsNotMetException("Директор уже существует");
+            throw new ConditionsNotMetException("Режиссер уже существует");
         }
 
     }
 
     private void checkDirectorExists(long id) {
         if (directorStorage.getDirectorById(id).isEmpty()) {
-            throw new NotFoundException("Директор не найден");
+            throw new NotFoundException("Режиссер не найден");
         }
     }
 
-    private boolean nameDirectorExist(String name, long id) {
+    private boolean nameDirectorExist(String name, Long id) {
         return directorStorage.getAllDirectors().stream()
                 .anyMatch(d ->
                         d.getName().equalsIgnoreCase(name)
-                                && d.getId() != id
+                                && !Objects.equals(d.getId(), id)
                 );
     }
 

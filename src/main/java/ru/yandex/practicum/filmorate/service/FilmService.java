@@ -126,8 +126,8 @@ public class FilmService {
 
             Director director = film.getDirectors().getFirst();
 
-            if (director.getId() <= 0) {
-                throw new ValidationException("Некорректный режиссёр");
+            if (director.getId() == null || director.getId() <= 0) {
+                throw new ValidationException("Некорректный id режиссёра");
             }
 
             if (!directorExists(director.getId())) {
@@ -142,7 +142,7 @@ public class FilmService {
 
     public Collection<Film> getSortFilmsByDirector(long directorId, String sortBy) {
         directorStorage.getDirectorById(directorId)
-                .orElseThrow(() -> new NotFoundException("Директор не найден"));
+                .orElseThrow(() -> new NotFoundException("Режиссер не найден"));
 
         if ("year".equals(sortBy)) {
             // сортировка по году

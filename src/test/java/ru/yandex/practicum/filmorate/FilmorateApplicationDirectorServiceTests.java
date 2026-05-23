@@ -65,7 +65,7 @@ public class FilmorateApplicationDirectorServiceTests {
     void getDirector_shouldThrowNotFoundException() {
         assertThatThrownBy(() -> directorService.getDirector(999L))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Директор с id = 999 не найден");
+                .hasMessage("Режиссер с id = 999 не найден");
     }
 
     @Test

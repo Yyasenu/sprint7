@@ -405,6 +405,6 @@ class FilmorateApplicationFilmServiceTests {
                 filmService.getSortFilmsByDirector(999999L, "year")
         )
                 .isInstanceOf(NotFoundException.class)
-                .hasMessageContaining("Директор не найден");
+                .hasMessageContaining("Режиссер не найден");
     }
 }
