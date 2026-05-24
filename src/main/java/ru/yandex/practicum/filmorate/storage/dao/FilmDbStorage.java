@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import ru.yandex.practicum.filmorate.expection.DatabaseException;
 import ru.yandex.practicum.filmorate.expection.NotFoundException;
 import ru.yandex.practicum.filmorate.expection.ValidationException;
+import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.storage.dao.mappers.FilmRowMapper;
@@ -40,6 +41,22 @@ public class FilmDbStorage implements FilmStorage {
     private static final String GET_ALL_QUERY = """
             SELECT * FROM films
             """;
+    private static final String GET_SORT_BY_YEARS_QUERY = """
+                    SELECT DISTINCT f.*
+                    FROM films f
+                    JOIN film_directors fd ON f.id = fd.film_id
+                    WHERE fd.director_id = ?
+                    ORDER BY f.releaseDate
+                    """;
+    private static final String GET_SORT_BY_YEARS_LIKES = """
+                    SELECT f.*
+                    FROM films f
+                    JOIN film_directors fd ON f.id = fd.film_id
+                    LEFT JOIN films_likes fl ON f.id = fl.films_id
+                    WHERE fd.director_id = ?
+                    GROUP BY f.id
+                    ORDER BY COUNT(fl.users_id) DESC
+                    """;
 
     @Override
     public Film getFilmById(Long id) {
@@ -88,6 +105,15 @@ public class FilmDbStorage implements FilmStorage {
                 throw new DatabaseException("Такого рейтинга не существует!");
             }
         }
+        if (film.getDirectors() != null && !film.getDirectors().isEmpty()) {
+            for (Director director : film.getDirectors()) {
+                jdbcTemplate.update(
+                        "INSERT INTO film_directors (film_id, director_id) VALUES (?, ?)",
+                        film.getId(),
+                        director.getId()
+                );
+            }
+        }
         return film;
     }
 
@@ -107,6 +133,21 @@ public class FilmDbStorage implements FilmStorage {
             stmt.setLong(5, film.getId());
             return stmt;
         });
+        jdbcTemplate.update(
+                "DELETE FROM film_directors WHERE film_id = ?",
+                film.getId()
+        );
+
+        if (film.getDirectors() != null) {
+            for (Director director : film.getDirectors()) {
+                jdbcTemplate.update(
+                        "INSERT INTO film_directors (film_id, director_id) VALUES (?, ?)",
+                        film.getId(),
+                        director.getId()
+                );
+            }
+        }
+
         return film;
 
     }
@@ -123,5 +164,21 @@ public class FilmDbStorage implements FilmStorage {
         userDbStorage.getUserById(userId);
         jdbcTemplate.update("DELETE FROM films_likes WHERE films_id=? AND users_id=?", id, userId);
         return getFilmById(id);
+    }
+
+    public Collection<Film> getSortFilmsByDirectorYear(long directorId) {
+        return jdbcTemplate.query(
+                GET_SORT_BY_YEARS_QUERY,
+                new FilmRowMapper(jdbcTemplate),
+                directorId
+        );
+    }
+
+    public Collection<Film> getSortFilmsByDirectorLikes(long directorId) {
+        return jdbcTemplate.query(
+                GET_SORT_BY_YEARS_LIKES,
+                new FilmRowMapper(jdbcTemplate),
+                directorId
+        );
     }
 }

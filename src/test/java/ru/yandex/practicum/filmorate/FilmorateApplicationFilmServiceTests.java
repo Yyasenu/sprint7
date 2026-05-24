@@ -7,6 +7,9 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
+import ru.yandex.practicum.filmorate.model.Director;
+import ru.yandex.practicum.filmorate.service.DirectorService;
+import ru.yandex.practicum.filmorate.service.UserService;
 import ru.yandex.practicum.filmorate.storage.dao.UserDbStorage;
 import ru.yandex.practicum.filmorate.expection.ConditionsNotMetException;
 import ru.yandex.practicum.filmorate.expection.DatabaseException;
@@ -17,9 +20,7 @@ import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.service.FilmService;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
@@ -35,6 +36,10 @@ class FilmorateApplicationFilmServiceTests {
     private UserDbStorage userDbStorage;
     @Autowired
     private FilmService filmService;
+    @Autowired
+    private DirectorService directorService;
+    @Autowired
+    private UserService userService;
 
     private static final LocalDate VALID_RELEASE_DATE = LocalDate.of(1990, 1, 1);
 
@@ -50,11 +55,18 @@ class FilmorateApplicationFilmServiceTests {
 
     // Вспомогательный метод для создания тестового фильма
     private Long createTestFilm() {
+        Director director = directorService.createDirector(
+                Director.builder()
+                        .name("Test Director" + UUID.randomUUID())
+                        .build()
+        );
+
         Film film = Film.builder()
                 .name("Test Film")
                 .description("Test description")
                 .releaseDate(VALID_RELEASE_DATE)
                 .duration(120)
+                .directors(List.of(director))
                 .build();
         return filmService.createFilm(film).getId();
     }
@@ -145,11 +157,18 @@ class FilmorateApplicationFilmServiceTests {
 
     @Test
     public void testCreateFilm_Success() {
+        Director director = directorService.createDirector(
+                Director.builder()
+                        .name("Test Director " + UUID.randomUUID())
+                        .build()
+        );
+
         Film film = Film.builder()
                 .name("New Film")
                 .description("New description")
                 .releaseDate(VALID_RELEASE_DATE)
                 .duration(90)
+                .directors(List.of(director))
                 .build();
 
         Film createdFilm = filmService.createFilm(film);
@@ -272,5 +291,120 @@ class FilmorateApplicationFilmServiceTests {
         assertThatThrownBy(() -> filmService.updateFilm(nonExistentFilm))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessageContaining("Такого фильма нет в списке!");
+    }
+
+    @Test
+    void testGetFilmsSortedByYear_Success() {
+
+        Director director = directorService.createDirector(
+                Director.builder()
+                        .name("Director " + UUID.randomUUID())
+                        .build()
+        );
+
+        Film oldFilm = Film.builder()
+                .name("Old Film")
+                .description("desc")
+                .releaseDate(LocalDate.of(2000, 1, 1))
+                .duration(100)
+                .directors(List.of(director))
+                .build();
+
+        Film newFilm = Film.builder()
+                .name("New Film")
+                .description("desc")
+                .releaseDate(LocalDate.of(2020, 1, 1))
+                .duration(100)
+                .directors(List.of(director))
+                .build();
+
+        filmService.createFilm(oldFilm);
+        filmService.createFilm(newFilm);
+
+        Collection<Film> result = filmService.getSortFilmsByDirector(director.getId(), "year");
+
+        List<Film> list = new ArrayList<>(result);
+
+        assertThat(list).hasSize(2);
+        assertThat(list.get(0).getName()).isEqualTo("Old Film");
+        assertThat(list.get(1).getName()).isEqualTo("New Film");
+    }
+
+    @Test
+    void testGetFilmsSortedByLikes_Success() {
+
+        Director director = directorService.createDirector(
+                Director.builder()
+                        .name("Director " + UUID.randomUUID())
+                        .build()
+        );
+
+        Film film1 = filmService.createFilm(Film.builder()
+                .name("Film 1")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(100)
+                .directors(List.of(director))
+                .build());
+
+        Film film2 = filmService.createFilm(Film.builder()
+                .name("Film 2")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(100)
+                .directors(List.of(director))
+                .build());
+
+        User user1 = userService.createUser(User.builder()
+                .email("a@mail.com")
+                .login("a")
+                .name("a")
+                .birthday(LocalDate.of(1999, 12, 1))
+                .build());
+
+        User user2 = userService.createUser(User.builder()
+                .email("b@mail.com")
+                .login("b")
+                .name("b")
+                .birthday(LocalDate.of(1990, 4, 1))
+                .build());
+
+        filmService.userLikesFilm(film1.getId(), user1.getId());
+        filmService.userLikesFilm(film1.getId(), user2.getId());
+
+        filmService.userLikesFilm(film2.getId(), user1.getId());
+
+        Collection<Film> result = filmService.getSortFilmsByDirector(director.getId(), "likes");
+
+        List<Film> list = new ArrayList<>(result);
+
+        assertThat(list.get(0).getLikes().size()).isEqualTo(2);
+        assertThat(list.get(1).getLikes().size()).isEqualTo(1);
+    }
+
+    @Test
+    void testGetFilmsSortedByInvalidSort_ThrowsException() {
+
+        Director director = directorService.createDirector(
+                Director.builder()
+                        .name("Director " + UUID.randomUUID())
+                        .build()
+        );
+
+        assertThatThrownBy(() ->
+                filmService.getSortFilmsByDirector(director.getId(), "invalid")
+        )
+                .isInstanceOf(ConditionsNotMetException.class)
+                .hasMessageContaining("Некорректный параметр sortBy");
+    }
+
+    @Test
+    void testGetFilmsSortedByNonExistingDirector_ThrowsException() {
+
+        assertThatThrownBy(() ->
+                filmService.getSortFilmsByDirector(999999L, "year")
+        )
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("Режиссер не найден");
     }
 }
