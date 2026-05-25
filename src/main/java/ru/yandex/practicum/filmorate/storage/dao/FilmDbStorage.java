@@ -42,21 +42,50 @@ public class FilmDbStorage implements FilmStorage {
             SELECT * FROM films
             """;
     private static final String GET_SORT_BY_YEARS_QUERY = """
-                    SELECT DISTINCT f.*
-                    FROM films f
-                    JOIN film_directors fd ON f.id = fd.film_id
-                    WHERE fd.director_id = ?
-                    ORDER BY f.releaseDate
-                    """;
+            SELECT DISTINCT f.*
+            FROM films f
+            JOIN film_directors fd ON f.id = fd.film_id
+            WHERE fd.director_id = ?
+            ORDER BY f.releaseDate
+            """;
     private static final String GET_SORT_BY_YEARS_LIKES = """
-                    SELECT f.*
-                    FROM films f
-                    JOIN film_directors fd ON f.id = fd.film_id
-                    LEFT JOIN films_likes fl ON f.id = fl.films_id
-                    WHERE fd.director_id = ?
-                    GROUP BY f.id
-                    ORDER BY COUNT(fl.users_id) DESC
-                    """;
+            SELECT f.*
+            FROM films f
+            JOIN film_directors fd ON f.id = fd.film_id
+            LEFT JOIN films_likes fl ON f.id = fl.films_id
+            WHERE fd.director_id = ?
+            GROUP BY f.id
+            ORDER BY COUNT(fl.users_id) DESC
+            """;
+    private static final String GET_SORT_BY_TITLE = """
+            SELECT f.*
+            FROM films f
+            LEFT JOIN films_likes fl ON f.id = fl.films_id
+            WHERE LOWER(f.name) LIKE CONCAT('%', LOWER(?), '%')
+            GROUP BY f.id
+            ORDER BY COUNT(fl.films_id) DESC
+            """;
+    private static final String GET_SORT_BY_DIRECTOR = """
+            SELECT f.*
+            FROM films f
+            JOIN film_directors fd ON f.id = fd.film_id
+            JOIN directors d ON d.id = fd.director_id
+            LEFT JOIN films_likes fl ON f.id = fl.films_id
+            WHERE LOWER(d.name) LIKE CONCAT('%', LOWER(?), '%')
+            GROUP BY f.id
+            ORDER BY COUNT(fl.films_id) DESC
+            """;
+    private static final String GET_SORT_BY_TITLE_AND_DIRECTOR = """
+            SELECT f.*
+            FROM films f
+            LEFT JOIN film_directors fd ON f.id = fd.film_id
+            LEFT JOIN directors d ON d.id = fd.director_id
+            LEFT JOIN films_likes fl ON f.id = fl.films_id
+            WHERE LOWER(f.name) LIKE CONCAT('%', LOWER(?), '%')
+               OR LOWER(d.name) LIKE CONCAT('%', LOWER(?), '%')
+            GROUP BY f.id
+            ORDER BY COUNT(fl.films_id) DESC
+            """;
 
     @Override
     public Film getFilmById(Long id) {
@@ -152,6 +181,7 @@ public class FilmDbStorage implements FilmStorage {
 
     }
 
+    @Override
     public Film userLikesFilm(Long id, Long userId) {
         getFilmById(id);
         userDbStorage.getUserById(userId);
@@ -159,6 +189,7 @@ public class FilmDbStorage implements FilmStorage {
         return getFilmById(id);
     }
 
+    @Override
     public Film deleteLikesFilm(Long id, Long userId) {
         getFilmById(id);
         userDbStorage.getUserById(userId);
@@ -166,6 +197,7 @@ public class FilmDbStorage implements FilmStorage {
         return getFilmById(id);
     }
 
+    @Override
     public Collection<Film> getSortFilmsByDirectorYear(long directorId) {
         return jdbcTemplate.query(
                 GET_SORT_BY_YEARS_QUERY,
@@ -174,6 +206,7 @@ public class FilmDbStorage implements FilmStorage {
         );
     }
 
+    @Override
     public Collection<Film> getSortFilmsByDirectorLikes(long directorId) {
         return jdbcTemplate.query(
                 GET_SORT_BY_YEARS_LIKES,
@@ -181,4 +214,33 @@ public class FilmDbStorage implements FilmStorage {
                 directorId
         );
     }
+
+    @Override
+    public Collection<Film> searchByDirector(String query) {
+        return jdbcTemplate.query(
+                GET_SORT_BY_DIRECTOR,
+                new FilmRowMapper(jdbcTemplate),
+                query
+        );
+    }
+
+    @Override
+    public Collection<Film> searchByTitle(String query) {
+        return jdbcTemplate.query(
+                GET_SORT_BY_TITLE,
+                new FilmRowMapper(jdbcTemplate),
+                query
+        );
+    }
+
+    @Override
+    public Collection<Film> searchByDirectorAndTitle(String query) {
+        return jdbcTemplate.query(
+                GET_SORT_BY_TITLE_AND_DIRECTOR,
+                new FilmRowMapper(jdbcTemplate),
+                query,
+                query
+        );
+    }
+
 }

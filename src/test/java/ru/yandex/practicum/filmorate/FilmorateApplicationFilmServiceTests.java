@@ -407,4 +407,127 @@ class FilmorateApplicationFilmServiceTests {
                 .isInstanceOf(NotFoundException.class)
                 .hasMessageContaining("Режиссер не найден");
     }
+
+    @Test
+    void testSearchFilms_ByTitle_Success() {
+        Director director = directorService.createDirector(
+                Director.builder()
+                        .name("Director " + UUID.randomUUID())
+                        .build()
+        );
+
+        Film film = filmService.createFilm(Film.builder()
+                .name("Крадущийся тигр")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(100)
+                .directors(List.of(director))
+                .build());
+
+        Collection<Film> result =
+                filmService.getSortedFilmsQueryBy("крад", "title");
+
+        assertThat(result)
+                .isNotEmpty()
+                .extracting(Film::getId)
+                .contains(film.getId());
+    }
+
+    @Test
+    void testSearchFilms_ByDirector_Success() {
+
+        Director director = directorService.createDirector(
+                Director.builder()
+                        .name("Christopher Nolan")
+                        .build()
+        );
+
+        Film film = filmService.createFilm(Film.builder()
+                .name("Inception")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(120)
+                .directors(List.of(director))
+                .build());
+
+        Collection<Film> result =
+                filmService.getSortedFilmsQueryBy("nolan", "director");
+
+        assertThat(result)
+                .isNotEmpty()
+                .extracting(Film::getId)
+                .contains(film.getId());
+    }
+
+    @Test
+    void testSearchFilms_ByDirectorAndTitle_Success() {
+
+        Director director = directorService.createDirector(
+                Director.builder()
+                        .name("Nolan")
+                        .build()
+        );
+
+        filmService.createFilm(Film.builder()
+                .name("Interstellar")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(120)
+                .directors(List.of(director))
+                .build());
+
+        filmService.createFilm(Film.builder()
+                .name("Some Random Movie")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(120)
+                .directors(List.of(director))
+                .build());
+
+        Collection<Film> result =
+                filmService.getSortedFilmsQueryBy("nolan", "director,title");
+
+        assertThat(result).hasSize(2);
+    }
+
+    @Test
+    void testSearchFilms_BlankQuery_ThrowsException() {
+
+        assertThatThrownBy(() ->
+                filmService.getSortedFilmsQueryBy(" ", "title")
+        )
+                .isInstanceOf(ConditionsNotMetException.class)
+                .hasMessageContaining("query не может быть пустым");
+    }
+
+    @Test
+    void testSearchFilms_BlankBy_ThrowsException() {
+
+        assertThatThrownBy(() ->
+                filmService.getSortedFilmsQueryBy("nolan", " ")
+        )
+                .isInstanceOf(ConditionsNotMetException.class)
+                .hasMessageContaining("by не может быть пустым");
+    }
+
+    @Test
+    void testSearchFilms_InvalidBy_ThrowsException() {
+
+        assertThatThrownBy(() ->
+                filmService.getSortedFilmsQueryBy("nolan", "genre")
+        )
+                .isInstanceOf(ConditionsNotMetException.class)
+                .hasMessageContaining("Некорректный параметр");
+    }
+
+    @Test
+    void testSearchFilms_NoMatches_ReturnEmpty() {
+
+        createTestFilm();
+
+        Collection<Film> result =
+                filmService.getSortedFilmsQueryBy("zzz_not_exists", "title");
+
+        assertThat(result).isEmpty();
+    }
 }
