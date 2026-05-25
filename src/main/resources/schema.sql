@@ -9,7 +9,6 @@ CREATE TABLE IF NOT EXISTS films (
     description VARCHAR(200),
     releaseDate DATE,
     duration INT CHECK (duration > 0)
---    director_id BIGINT REFERENCES directors(id)
 );
 
 CREATE TABLE IF NOT EXISTS film_directors (

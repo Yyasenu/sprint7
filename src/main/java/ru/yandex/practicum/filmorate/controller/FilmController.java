@@ -62,4 +62,13 @@ public class FilmController {
     ) {
         return filmService.getSortFilmsByDirector(directorId, sortBy);
     }
+
+    @GetMapping("/search")
+    public Collection<Film> getSortedFilmsByDirectorOrTitleOrBoth(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String by
+    ){
+        return filmService.getSortedFilmsQueryBy(query,by);
+    }
+
 }

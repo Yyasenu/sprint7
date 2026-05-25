@@ -54,6 +54,34 @@ public class InMemoryFilmStorage implements FilmStorage {
     }
 
     @Override
+    public Collection<Film> searchByDirector(String query) {
+        return films.values().stream()
+                .filter(film -> film.getDirectors() != null &&
+                        film.getDirectors().stream()
+                                .anyMatch(d -> d.getName().toLowerCase().contains(query.toLowerCase())))
+                .toList(); // не использовал equalsIgnoreCase() т.к. там требуется точное совпадение
+    }
+
+    @Override
+    public Collection<Film> searchByTitle(String query) {
+        return films.values().stream()
+                .filter(film -> film.getName() != null &&
+                        film.getName().toLowerCase().contains(query.toLowerCase()))
+                .toList();
+    }
+
+    @Override
+    public Collection<Film> searchByDirectorAndTitle(String query) {
+        return films.values().stream()
+                .filter(film -> film.getDirectors() != null &&
+                        film.getDirectors().stream()
+                                .anyMatch(d -> d.getName().toLowerCase().contains(query.toLowerCase())) &&
+                        film.getName() != null &&
+                        film.getName().toLowerCase().contains(query.toLowerCase()))
+                .toList();
+    }
+
+    @Override
     public Film createFilm(Film film) {
         if (film.getReleaseDate().isBefore(LocalDate.of(1895, 12, 28))) {
             throw new ValidationException("Дата релиза — не раньше 28 декабря 1895 года!");

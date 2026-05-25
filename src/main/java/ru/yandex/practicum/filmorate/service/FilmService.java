@@ -153,4 +153,23 @@ public class FilmService {
         }
         throw new ConditionsNotMetException("Некорректный параметр sortBy");
     }
+
+    public Collection<Film> getSortedFilmsQueryBy(String query, String by) {
+        if (query == null || query.isBlank()){
+            throw new ConditionsNotMetException("Параметр поиска query не может быть пустым");
+        }
+
+        if (by == null || by.isBlank()){
+            throw new ConditionsNotMetException("Параметр поиска by не может быть пустым");
+        }
+
+        return switch (by) {
+            case "director" -> filmStorage.searchByDirector(query);
+            case "title" -> filmStorage.searchByTitle(query);
+            case "director,title", "title,director" -> filmStorage.searchByDirectorAndTitle(query);
+            default -> throw new ConditionsNotMetException("Некорректный параметр query или by");
+        };
+    }
+
+
 }
