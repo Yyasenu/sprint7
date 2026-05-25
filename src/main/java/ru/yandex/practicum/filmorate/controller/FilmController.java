@@ -67,7 +67,7 @@ public class FilmController {
     public Collection<Film> getSortedFilmsByDirectorOrTitleOrBoth(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String by
-    ){
+    ) {
         return filmService.getSortedFilmsQueryBy(query,by);
     }
 

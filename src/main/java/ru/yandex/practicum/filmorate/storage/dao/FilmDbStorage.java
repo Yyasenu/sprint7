@@ -73,7 +73,7 @@ public class FilmDbStorage implements FilmStorage {
             LEFT JOIN films_likes fl ON f.id = fl.films_id
             WHERE LOWER(d.name) LIKE CONCAT('%', LOWER(?), '%')
             GROUP BY f.id
-            ORDER BY COUNT(fl.films_id) DESC;
+            ORDER BY COUNT(fl.films_id) DESC
             """;
     private static final String GET_SORT_BY_TITLE_AND_DIRECTOR = """
             SELECT f.*
