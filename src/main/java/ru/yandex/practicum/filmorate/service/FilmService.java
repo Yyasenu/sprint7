@@ -155,11 +155,11 @@ public class FilmService {
     }
 
     public Collection<Film> getSortedFilmsQueryBy(String query, String by) {
-        if (query == null || query.isBlank()){
+        if (query == null || query.isBlank()) {
             throw new ConditionsNotMetException("Параметр поиска query не может быть пустым");
         }
 
-        if (by == null || by.isBlank()){
+        if (by == null || by.isBlank()) {
             throw new ConditionsNotMetException("Параметр поиска by не может быть пустым");
         }
 

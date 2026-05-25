@@ -68,7 +68,7 @@ public class FilmController {
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String by
     ) {
-        return filmService.getSortedFilmsQueryBy(query,by);
+        return filmService.getSortedFilmsQueryBy(query, by);
     }
 
 }
