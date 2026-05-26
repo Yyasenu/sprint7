@@ -71,4 +71,12 @@ public class FilmController {
         return filmService.getSortedFilmsQueryBy(query, by);
     }
 
+    @GetMapping("/common")
+    public Collection<Film> getCommonFilms(
+            @RequestParam("userId") Long userId,
+            @RequestParam("friendId") Long friendId
+    ) {
+        return filmService.getCommonFilms(userId, friendId);
+    }
+
 }

@@ -21,6 +21,7 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 
 @Repository
@@ -85,6 +86,12 @@ public class FilmDbStorage implements FilmStorage {
                OR LOWER(d.name) LIKE CONCAT('%', LOWER(?), '%')
             GROUP BY f.id
             ORDER BY COUNT(fl.films_id) DESC
+            """;
+    private static final String GET_COMMON_FILMS = """
+            SELECT f.*
+            FROM films f
+            JOIN films_likes fl1 ON f.id = fl1.films_id AND fl1.users_id = ?
+            JOIN films_likes fl2 ON f.id = fl2.films_id AND fl2.users_id = ?;
             """;
 
     @Override
@@ -241,6 +248,15 @@ public class FilmDbStorage implements FilmStorage {
                 query,
                 query
         );
+    }
+
+    @Override
+    public Collection<Film> getCommonFilms(Long userId, Long friendId) {
+        return jdbcTemplate.query(
+                GET_COMMON_FILMS,
+                new FilmRowMapper(jdbcTemplate),
+                userId,
+                friendId);
     }
 
 }

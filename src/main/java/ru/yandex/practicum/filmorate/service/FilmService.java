@@ -22,14 +22,16 @@ public class FilmService {
     private final FilmStorage filmStorage;
     private final UserStorage userStorage;
     private final DirectorStorage directorStorage;
+    private final UserService userService;
 
     public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
                        @Qualifier("userDbStorage") UserStorage userStorage,
-                       @Qualifier("directorDbStorage") DirectorStorage directorStorage
-    ) {
+                       @Qualifier("directorDbStorage") DirectorStorage directorStorage,
+                       UserService userService) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
         this.directorStorage = directorStorage;
+        this.userService = userService;
     }
 
     public Film getFilmById(Long id) {
@@ -171,5 +173,8 @@ public class FilmService {
         };
     }
 
+    public Collection<Film> getCommonFilms(Long userId, Long friendId) {
+        return filmStorage.getCommonFilms(userId, friendId);
+    }
 
 }

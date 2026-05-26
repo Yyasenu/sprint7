@@ -107,6 +107,15 @@ public class InMemoryFilmStorage implements FilmStorage {
         } else throw new NotFoundException("Такого фильма нет в списке!");
     }
 
+    @Override
+    public Collection<Film> getCommonFilms(Long userId, Long friendId) {
+        return films.values()
+                .stream()
+                .filter(film -> film.getLikes().contains(userId))
+                .filter(film -> film.getLikes().contains(friendId))
+                .toList();
+    }
+
     private Long getNextId() {
         long currentMaxId = films.keySet()
                 .stream()
