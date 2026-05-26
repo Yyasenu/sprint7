@@ -13,4 +13,3 @@ public class Director {
     private Long id;
     private String name;
 }
-

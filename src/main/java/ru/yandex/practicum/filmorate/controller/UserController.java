@@ -58,5 +58,4 @@ public class UserController {
     public Collection<User> commonFriends(@PathVariable("id") long id, @PathVariable("otherId") long otherId) {
         return userService.listOfCommonFriends(id, otherId);
     }
-
 }
