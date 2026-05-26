@@ -90,7 +90,9 @@ public class FilmDbStorage implements FilmStorage {
             SELECT f.*
             FROM films f
             JOIN films_likes fl1 ON f.id = fl1.films_id AND fl1.users_id = ?
-            JOIN films_likes fl2 ON f.id = fl2.films_id AND fl2.users_id = ?;
+            JOIN films_likes fl2 ON f.id = fl2.films_id AND fl2.users_id = ?
+            group by ID, NAME, DESCRIPTION, RELEASEDATE, DURATION
+            ORDER BY count(fl2.FILMS_ID) desc;
             """;
 
     @Override

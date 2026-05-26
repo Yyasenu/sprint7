@@ -111,8 +111,8 @@ public class InMemoryFilmStorage implements FilmStorage {
     public Collection<Film> getCommonFilms(Long userId, Long friendId) {
         return films.values()
                 .stream()
-                .filter(film -> film.getLikes().contains(userId))
-                .filter(film -> film.getLikes().contains(friendId))
+                .filter(f -> f.getLikes().contains(userId) && f.getLikes().contains(friendId))
+                .sorted((f1, f2) -> Integer.compare(f2.getLikes().size(), f1.getLikes().size()))
                 .toList();
     }
 
