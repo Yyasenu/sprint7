@@ -16,3 +16,4 @@ public interface DirectorStorage {
 
     boolean deleteDirector(long directorId);
 }
+
