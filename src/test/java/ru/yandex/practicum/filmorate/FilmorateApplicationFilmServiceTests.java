@@ -42,6 +42,7 @@ class FilmorateApplicationFilmServiceTests {
     private UserService userService;
 
     private static final LocalDate VALID_RELEASE_DATE = LocalDate.of(1990, 1, 1);
+    private static final LocalDate DEFAULT_BIRTHDAY = LocalDate.of(1999, 12, 1);
 
     private Long createTestUser(String email, String login, String name) {
         User user = new User();
@@ -529,5 +530,94 @@ class FilmorateApplicationFilmServiceTests {
                 filmService.getSortedFilmsQueryBy("zzz_not_exists", "title");
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    public void testListOfCommonFriends_Empty() {
+        User user2 = userService.createUser(User.builder()
+                .name("User Two")
+                .email("user2@example.com")
+                .login("user2")
+                .birthday(DEFAULT_BIRTHDAY)
+                .build());
+
+        User friend = userService.createUser(User.builder()
+                .name("Common Friend")
+                .email("friend@example.com")
+                .login("friend")
+                .birthday(DEFAULT_BIRTHDAY)
+                .build());
+
+        Film film1 = filmService.createFilm(Film.builder()
+                .name("Interstellar")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(120)
+                .build());
+
+        Film film2 = filmService.createFilm(Film.builder()
+                .name("Some Random Movie")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(120)
+                .build());
+
+        filmService.userLikesFilm(film1.getId(),user2.getId());
+        filmService.userLikesFilm(film2.getId(),friend.getId());
+
+        Collection<Film> commonFilms = filmService.getCommonFilms(user2.getId(),friend.getId());
+
+        assertThat(commonFilms)
+                .isEmpty();
+    }
+
+    @Test
+    public void testListOfCommonFriends_Success() {
+        User user2 = userService.createUser(User.builder()
+                .name("User Two")
+                .email("user2@example.com")
+                .login("user2")
+                .birthday(DEFAULT_BIRTHDAY)
+                .build());
+
+        User friend = userService.createUser(User.builder()
+                .name("Common Friend")
+                .email("friend@example.com")
+                .login("friend")
+                .birthday(DEFAULT_BIRTHDAY)
+                .build());
+
+        Film film1 = filmService.createFilm(Film.builder()
+                .name("Interstellar")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(120)
+                .build());
+
+        Film film2 = filmService.createFilm(Film.builder()
+                .name("Some Random Movie")
+                .description("desc")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(120)
+                .build());
+
+        Film film3 = filmService.createFilm(Film.builder()
+                .name("Pepe in the Shneine")
+                .description("fa")
+                .releaseDate(VALID_RELEASE_DATE)
+                .duration(120)
+                .build());
+
+        filmService.userLikesFilm(film1.getId(),user2.getId());
+        filmService.userLikesFilm(film2.getId(),user2.getId());
+        filmService.userLikesFilm(film2.getId(),friend.getId());
+        filmService.userLikesFilm(film3.getId(),friend.getId());
+
+        Collection<Film> commonFilms = filmService.getCommonFilms(user2.getId(),friend.getId());
+
+        assertThat(commonFilms)
+                .isNotEmpty()
+                .extracting("id")
+                .containsExactly(2L);
     }
 }
