@@ -14,9 +14,19 @@ public interface FilmStorage {
 
     Film updateFilm(Film film);
 
-    public Film userLikesFilm(Long id, Long userId);
+    Film userLikesFilm(Long id, Long userId);
 
-    public Film deleteLikesFilm(Long id, Long userId);
+    Film deleteLikesFilm(Long id, Long userId);
+
+    Collection<Film> getSortFilmsByDirectorYear(long directorId);
+
+    Collection<Film> getSortFilmsByDirectorLikes(long directorId);
+
+    Collection<Film> searchByDirector(String query);
+
+    Collection<Film> searchByTitle(String query);
+
+    Collection<Film> searchByDirectorAndTitle(String query);
 
     Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year);
 }

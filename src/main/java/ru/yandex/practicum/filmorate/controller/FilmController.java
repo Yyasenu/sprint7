@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.controller;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import ru.yandex.practicum.filmorate.dto.FilmDto;
 import ru.yandex.practicum.filmorate.storage.dao.mappers.FilmMapper;
 import ru.yandex.practicum.filmorate.model.Film;
@@ -28,6 +29,7 @@ public class FilmController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Film createFilm(@Valid @RequestBody FilmDto filmDto) {
         Film film = FilmMapper.mapToFilm(filmDto);
         return filmService.createFilm(film);
@@ -49,16 +51,33 @@ public class FilmController {
         return filmService.deleteLikesFilm(id, userId);
     }
 
+    @GetMapping("/top")
+    public Collection<Film> listFirstCountFilm(@RequestParam(defaultValue = "10") int count) {
+        return filmService.listFirstCountFilm(count);
+    }
+
+    @GetMapping("/director/{directorId}")
+    public Collection<Film> getFilmsByDirector(
+            @PathVariable long directorId,
+            @RequestParam(required = false) String sortBy
+    ) {
+        return filmService.getSortFilmsByDirector(directorId, sortBy);
+    }
+
+    @GetMapping("/search")
+    public Collection<Film> getSortedFilmsByDirectorOrTitleOrBoth(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String by
+    ) {
+        return filmService.getSortedFilmsQueryBy(query, by);
+    }
+
     @GetMapping("/popular")
     public Collection<Film> getMostPopularFilms(
             @RequestParam(defaultValue = "10") @Positive int count,
             @RequestParam(required = false) Long genreId,
             @RequestParam(required = false) Integer year) {
 
-        if (genreId != null || year != null) {
-            return filmService.getMostPopularFilms(count, genreId, year);
-        } else {
-            return filmService.listFirstCountFilm(count);
-        }
+        return filmService.getMostPopularFilms(count, genreId, year);
     }
 }

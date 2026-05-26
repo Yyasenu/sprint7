@@ -7,9 +7,7 @@ import ru.yandex.practicum.filmorate.expection.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Component
@@ -39,6 +37,48 @@ public class InMemoryFilmStorage implements FilmStorage {
         Film film = getFilmById(id);
         film.getLikes().remove(userId);
         return film;
+    }
+
+    @Override
+    public Collection<Film> getSortFilmsByDirectorYear(long directorId) {
+        return films.values().stream()
+                .sorted(Comparator.comparing(Film::getReleaseDate))
+                .toList();
+    }
+
+    @Override
+    public Collection<Film> getSortFilmsByDirectorLikes(long directorId) {
+        return films.values().stream()
+                .sorted(Comparator.comparing((Film f) -> f.getLikes().size()).reversed())
+                .toList();
+    }
+
+    @Override
+    public Collection<Film> searchByDirector(String query) {
+        return films.values().stream()
+                .filter(film -> film.getDirectors() != null &&
+                        film.getDirectors().stream()
+                                .anyMatch(d -> d.getName().toLowerCase().contains(query.toLowerCase())))
+                .toList(); // не использовал equalsIgnoreCase() т.к. там требуется точное совпадение
+    }
+
+    @Override
+    public Collection<Film> searchByTitle(String query) {
+        return films.values().stream()
+                .filter(film -> film.getName() != null &&
+                        film.getName().toLowerCase().contains(query.toLowerCase()))
+                .toList();
+    }
+
+    @Override
+    public Collection<Film> searchByDirectorAndTitle(String query) {
+        return films.values().stream()
+                .filter(film -> film.getDirectors() != null &&
+                        film.getDirectors().stream()
+                                .anyMatch(d -> d.getName().toLowerCase().contains(query.toLowerCase())) &&
+                        film.getName() != null &&
+                        film.getName().toLowerCase().contains(query.toLowerCase()))
+                .toList();
     }
 
     @Override
@@ -79,24 +119,11 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year) {
         return films.values().stream()
-                .filter(film -> matchesGenre(film, genreId))
-                .filter(film -> matchesYear(film, year))
-                .sorted((f1, f2) -> Integer.compare(
-                        f2.getLikes().size(),
-                        f1.getLikes().size()
-                ))
+                .filter(film -> genreId == null || film.getGenres().stream()
+                        .anyMatch(genre -> genre.getId().equals(genreId)))
+                .filter(film -> year == null || film.getReleaseDate().getYear() == year)
+                .sorted(Comparator.comparing((Film f) -> f.getLikes().size()).reversed())
                 .limit(limit)
                 .toList();
-    }
-
-    private boolean matchesGenre(Film film, Long genreId) {
-        if (genreId == null) return true;
-        return film.getGenres().stream()
-                .anyMatch(genre -> genre.getId().equals(genreId));
-    }
-
-    private boolean matchesYear(Film film, Integer year) {
-        if (year == null) return true;
-        return film.getReleaseDate().getYear() == year;
     }
 }
