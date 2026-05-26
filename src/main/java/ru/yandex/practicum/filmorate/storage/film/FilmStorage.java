@@ -27,4 +27,6 @@ public interface FilmStorage {
     Collection<Film> searchByTitle(String query);
 
     Collection<Film> searchByDirectorAndTitle(String query);
+
+    Collection<Film> getCommonFilms(Long userId, Long friendId);
 }
