@@ -99,4 +99,11 @@ public class FilmService {
             throw new ValidationException("Продолжительность фильма должна быть положительным числом.");
         }
     }
+
+    public Collection<Film> getMostPopularFilms(int count, Long genreId, Integer year) {
+        if (count <= 0) {
+            throw new ValidationException("Параметр count должен быть положительным числом");
+        }
+        return filmStorage.getMostPopularFilms(count, genreId, year);
+    }
 }

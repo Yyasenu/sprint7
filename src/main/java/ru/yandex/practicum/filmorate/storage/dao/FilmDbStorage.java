@@ -18,9 +18,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Objects;
+import java.util.*;
 
 @Repository
 @RequiredArgsConstructor
@@ -123,5 +121,42 @@ public class FilmDbStorage implements FilmStorage {
         userDbStorage.getUserById(userId);
         jdbcTemplate.update("DELETE FROM films_likes WHERE films_id=? AND users_id=?", id, userId);
         return getFilmById(id);
+    }
+
+    @Override
+    public Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT f.id, f.name, f.description, f.releaseDate, f.duration, " +
+                        "COUNT(fl.users_id) AS likes_count " +
+                        "FROM films f " +
+                        "LEFT JOIN films_likes fl ON f.id = fl.films_id "
+        );
+
+        List<String> conditions = new ArrayList<>();
+        List<Object> args = new ArrayList<>();
+
+        if (genreId != null) {
+            sql.append("JOIN films_genre fg ON f.id = fg.films_id ");
+            conditions.add("fg.genre_id = ?");
+            args.add(genreId);
+        }
+
+        if (year != null) {
+            conditions.add("EXTRACT(YEAR FROM f.releaseDate) = ?");
+            args.add(year);
+        }
+
+        if (!conditions.isEmpty()) {
+            sql.append("WHERE ").append(String.join(" AND ", conditions));
+        }
+
+        sql.append(
+                " GROUP BY f.id " +
+                        " ORDER BY likes_count DESC " +
+                        " LIMIT ?"
+        );
+        args.add(limit);
+
+        return jdbcTemplate.query(sql.toString(), args.toArray(), new FilmRowMapper(jdbcTemplate));
     }
 }

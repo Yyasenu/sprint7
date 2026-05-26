@@ -1,6 +1,7 @@
 package ru.yandex.practicum.filmorate.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import ru.yandex.practicum.filmorate.dto.FilmDto;
 import ru.yandex.practicum.filmorate.storage.dao.mappers.FilmMapper;
@@ -49,7 +50,15 @@ public class FilmController {
     }
 
     @GetMapping("/popular")
-    public Collection<Film> listFirstCountFilm(@RequestParam(defaultValue = "10") int count) {
-        return filmService.listFirstCountFilm(count);
+    public Collection<Film> getMostPopularFilms(
+            @RequestParam(defaultValue = "10") @Positive int count,
+            @RequestParam(required = false) Long genreId,
+            @RequestParam(required = false) Integer year) {
+
+        if (genreId != null || year != null) {
+            return filmService.getMostPopularFilms(count, genreId, year);
+        } else {
+            return filmService.listFirstCountFilm(count);
+        }
     }
 }

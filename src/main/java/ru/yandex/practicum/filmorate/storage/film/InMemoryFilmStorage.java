@@ -75,4 +75,28 @@ public class InMemoryFilmStorage implements FilmStorage {
                 .orElse(0);
         return ++currentMaxId;
     }
+
+    @Override
+    public Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year) {
+        return films.values().stream()
+                .filter(film -> matchesGenre(film, genreId))
+                .filter(film -> matchesYear(film, year))
+                .sorted((f1, f2) -> Integer.compare(
+                        f2.getLikes().size(),
+                        f1.getLikes().size()
+                ))
+                .limit(limit)
+                .toList();
+    }
+
+    private boolean matchesGenre(Film film, Long genreId) {
+        if (genreId == null) return true;
+        return film.getGenres().stream()
+                .anyMatch(genre -> genre.getId().equals(genreId));
+    }
+
+    private boolean matchesYear(Film film, Integer year) {
+        if (year == null) return true;
+        return film.getReleaseDate().getYear() == year;
+    }
 }

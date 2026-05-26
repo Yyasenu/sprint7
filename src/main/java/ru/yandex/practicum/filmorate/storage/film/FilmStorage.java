@@ -17,4 +17,6 @@ public interface FilmStorage {
     public Film userLikesFilm(Long id, Long userId);
 
     public Film deleteLikesFilm(Long id, Long userId);
+
+    Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year);
 }
