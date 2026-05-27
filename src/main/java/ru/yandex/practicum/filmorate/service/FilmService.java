@@ -1,4 +1,5 @@
 package ru.yandex.practicum.filmorate.service;
+
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class FilmService {
         this.userStorage = userStorage;
         this.directorStorage = directorStorage;
     }
+
     public Film getFilmById(Long id) {
         try {
             return filmStorage.getFilmById(id);
