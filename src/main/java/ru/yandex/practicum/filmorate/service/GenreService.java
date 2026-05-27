@@ -12,9 +12,7 @@ import java.util.Collection;
 public class GenreService {
     private final GenreStorage genreStorage;
 
-    public Genre createGenre(Genre genre) {
-        return genreStorage.createGenre(genre);
-    }
+    public Genre createGenre(Genre genre) { return genreStorage.createGenre(genre); }
 
     public Genre getGenreById(Long id) {
         return genreStorage.getGenreById(id);

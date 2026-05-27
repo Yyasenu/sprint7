@@ -29,4 +29,6 @@ public interface FilmStorage {
     Collection<Film> searchByDirectorAndTitle(String query);
 
     Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year);
+
+    Collection<Film> getCommonFilms(Long userId, Long friendId);
 }

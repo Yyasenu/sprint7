@@ -1,5 +1,4 @@
 package ru.yandex.practicum.filmorate.service;
-
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
@@ -18,20 +17,17 @@ import java.util.*;
 
 @Service
 public class FilmService {
-
     private final FilmStorage filmStorage;
     private final UserStorage userStorage;
     private final DirectorStorage directorStorage;
 
     public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
                        @Qualifier("userDbStorage") UserStorage userStorage,
-                       @Qualifier("directorDbStorage") DirectorStorage directorStorage
-    ) {
+                       @Qualifier("directorDbStorage") DirectorStorage directorStorage) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
         this.directorStorage = directorStorage;
     }
-
     public Film getFilmById(Long id) {
         try {
             return filmStorage.getFilmById(id);
@@ -173,5 +169,9 @@ public class FilmService {
 
     public Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year) {
         return filmStorage.getMostPopularFilms(limit, genreId, year);
+    }
+
+    public Collection<Film> getCommonFilms(Long userId, Long friendId) {
+        return filmStorage.getCommonFilms(userId, friendId);
     }
 }
