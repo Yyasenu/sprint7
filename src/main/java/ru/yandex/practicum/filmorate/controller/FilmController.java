@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import ru.yandex.practicum.filmorate.dto.FilmDto;
-import ru.yandex.practicum.filmorate.expection.NotFoundException;
 import ru.yandex.practicum.filmorate.storage.dao.mappers.FilmMapper;
 import ru.yandex.practicum.filmorate.model.Film;
 import org.springframework.web.bind.annotation.*;
@@ -59,35 +58,23 @@ public class FilmController {
     }
 
     @GetMapping("/director/{directorId}")
-    public Collection<Film> getFilmsByDirector(
-            @PathVariable long directorId,
-            @RequestParam(required = false) String sortBy
-    ) {
+    public Collection<Film> getFilmsByDirector(@PathVariable long directorId, @RequestParam(required = false) String sortBy) {
         return filmService.getSortFilmsByDirector(directorId, sortBy);
     }
 
     @GetMapping("/search")
-    public Collection<Film> getSortedFilmsByDirectorOrTitleOrBoth(
-            @RequestParam(required = false) String query,
-            @RequestParam(required = false) String by
-    ) {
+    public Collection<Film> getSortedFilmsByDirectorOrTitleOrBoth(@RequestParam(required = false) String query, @RequestParam(required = false) String by) {
         return filmService.getSortedFilmsQueryBy(query, by);
     }
 
     @GetMapping("/popular")
-    public Collection<Film> getMostPopularFilms(
-            @RequestParam(defaultValue = "10") @Positive int count,
-            @RequestParam(required = false) Long genreId,
-            @RequestParam(required = false) Integer year) {
+    public Collection<Film> getMostPopularFilms(@RequestParam(defaultValue = "10") @Positive int count, @RequestParam(required = false) Long genreId, @RequestParam(required = false) Integer year) {
 
         return filmService.getMostPopularFilms(count, genreId, year);
     }
 
     @GetMapping("/common")
-    public Collection<Film> getCommonFilms(
-            @RequestParam("userId") Long userId,
-            @RequestParam("friendId") Long friendId
-    ) {
+    public Collection<Film> getCommonFilms(@RequestParam("userId") Long userId, @RequestParam("friendId") Long friendId) {
         return filmService.getCommonFilms(userId, friendId);
     }
 
