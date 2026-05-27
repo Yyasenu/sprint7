@@ -244,18 +244,16 @@ public class FilmDbStorage implements FilmStorage {
     @Override
     public Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year) {
         String baseQuery = """
-        SELECT DISTINCT f.*,
-               COUNT(fl.users_id) as likes_count
+        SELECT f.*
         FROM films f
         LEFT JOIN films_likes fl ON f.id = fl.films_id
-        LEFT JOIN films_genre fg ON f.id = fg.films_id
-    """;
+        """;
 
         List<String> conditions = new ArrayList<>();
         List<Object> params = new ArrayList<>();
 
         if (genreId != null) {
-            conditions.add("fg.genre_id = ?");
+            conditions.add("f.id IN (SELECT films_id FROM films_genre WHERE genre_id = ?)");
             params.add(genreId);
         }
 
@@ -265,10 +263,10 @@ public class FilmDbStorage implements FilmStorage {
         }
 
         String whereClause = conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions);
-        String orderAndLimit = "GROUP BY f.id ORDER BY likes_count DESC LIMIT ?";
+        String orderAndLimit = "GROUP BY f.id ORDER BY COUNT(fl.users_id) DESC, f.id LIMIT ?";
         params.add(limit);
 
-        String finalQuery = baseQuery + " " + whereClause + " " + orderAndLimit;
+        String finalQuery = baseQuery + whereClause + orderAndLimit;
 
         return jdbcTemplate.query(finalQuery, new FilmRowMapper(jdbcTemplate), params.toArray());
     }
