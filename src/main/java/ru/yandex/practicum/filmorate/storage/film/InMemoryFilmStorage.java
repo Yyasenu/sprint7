@@ -138,6 +138,9 @@ public class InMemoryFilmStorage implements FilmStorage {
 
     @Override
     public void deleteFilm(Long id) {
+        if (!films.containsKey(id)) {
+            throw new NotFoundException("Такого фильма нет в списке!");
+        }
         films.remove(id);
     }
 }

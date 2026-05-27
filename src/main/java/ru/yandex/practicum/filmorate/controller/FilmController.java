@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import ru.yandex.practicum.filmorate.dto.FilmDto;
+import ru.yandex.practicum.filmorate.expection.NotFoundException;
 import ru.yandex.practicum.filmorate.storage.dao.mappers.FilmMapper;
 import ru.yandex.practicum.filmorate.model.Film;
 import org.springframework.web.bind.annotation.*;
@@ -92,7 +93,11 @@ public class FilmController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteFilm(@PathVariable("id") Long filmId) {
-        filmService.deleteFilm(filmId);
-        return ResponseEntity.noContent().build();
+        try {
+            filmService.deleteFilm(filmId);
+            return ResponseEntity.noContent().build();
+        } catch (NotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
