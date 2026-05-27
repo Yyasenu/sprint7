@@ -244,10 +244,10 @@ public class FilmDbStorage implements FilmStorage {
     @Override
     public Collection<Film> getMostPopularFilms(int limit, Long genreId, Integer year) {
         String baseQuery = """
-        SELECT f.*
-        FROM films f
-        LEFT JOIN films_likes fl ON f.id = fl.films_id
-        """;
+                SELECT f.*
+                FROM films f
+                LEFT JOIN films_likes fl ON f.id = fl.films_id
+                """;
 
         List<String> conditions = new ArrayList<>();
         List<Object> params = new ArrayList<>();
@@ -271,4 +271,3 @@ public class FilmDbStorage implements FilmStorage {
         return jdbcTemplate.query(finalQuery, new FilmRowMapper(jdbcTemplate), params.toArray());
     }
 }
-
