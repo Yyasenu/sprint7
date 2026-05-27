@@ -93,11 +93,7 @@ public class FilmController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteFilm(@PathVariable("id") Long filmId) {
-        try {
-            filmService.deleteFilm(filmId);
-            return ResponseEntity.noContent().build();
-        } catch (NotFoundException e) {
-            return ResponseEntity.notFound().build();
-        }
+        filmService.deleteFilm(filmId);
+        return ResponseEntity.noContent().build();
     }
 }
