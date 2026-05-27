@@ -169,4 +169,11 @@ public class UserDbStorage implements UserStorage {
         }
         return getUserById(id);
     }
+
+    @Override
+    public void deleteUser(Long id) {
+        jdbcTemplate.update("DELETE FROM films_likes WHERE users_id = ?", id);
+        jdbcTemplate.update("DELETE FROM friends WHERE senderUser_id = ? OR receiverUser_id = ?", id, id);
+        jdbcTemplate.update("DELETE FROM users WHERE id = ?", id);
+    }
 }

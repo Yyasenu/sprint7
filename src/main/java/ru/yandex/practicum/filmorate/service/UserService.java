@@ -102,4 +102,8 @@ public class UserService {
             throw new ValidationException("Дата рождения не может быть в будущем.");
         }
     }
+
+    public void deleteUser(Long id) {
+        userStorage.deleteUser(id);
+    }
 }

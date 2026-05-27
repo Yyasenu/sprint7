@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import ru.yandex.practicum.filmorate.dto.FilmDto;
 import ru.yandex.practicum.filmorate.storage.dao.mappers.FilmMapper;
 import ru.yandex.practicum.filmorate.model.Film;
@@ -87,5 +88,11 @@ public class FilmController {
             @RequestParam("friendId") Long friendId
     ) {
         return filmService.getCommonFilms(userId, friendId);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteFilm(@PathVariable("id") Long filmId) {
+        filmService.deleteFilm(filmId);
+        return ResponseEntity.noContent().build();
     }
 }

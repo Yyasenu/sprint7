@@ -21,4 +21,6 @@ public interface UserStorage {
     Collection<User> listOfFriends(long id);
 
     Collection<User> listOfCommonFriends(Long id, Long otherId);
+
+    void deleteUser(Long id);
 }

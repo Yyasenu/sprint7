@@ -135,4 +135,9 @@ public class InMemoryFilmStorage implements FilmStorage {
                 .limit(limit)
                 .toList();
     }
+
+    @Override
+    public void deleteFilm(Long id) {
+        films.remove(id);
+    }
 }

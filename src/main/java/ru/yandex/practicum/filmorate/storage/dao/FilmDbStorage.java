@@ -286,4 +286,13 @@ public class FilmDbStorage implements FilmStorage {
                 userId,
                 friendId);
     }
+
+    @Override
+    public void deleteFilm(Long id) {
+        jdbcTemplate.update("DELETE FROM films_likes WHERE films_id = ?", id);
+        jdbcTemplate.update("DELETE FROM films_genre WHERE films_id = ?", id);
+        jdbcTemplate.update("DELETE FROM films_rating WHERE films_id = ?", id);
+        jdbcTemplate.update("DELETE FROM film_directors WHERE film_id = ?", id);
+        jdbcTemplate.update("DELETE FROM films WHERE id = ?", id);
+    }
 }

@@ -176,4 +176,8 @@ public class FilmService {
     public Collection<Film> getCommonFilms(Long userId, Long friendId) {
         return filmStorage.getCommonFilms(userId, friendId);
     }
+
+    public void deleteFilm(Long id) {
+        filmStorage.deleteFilm(id);
+    }
 }
