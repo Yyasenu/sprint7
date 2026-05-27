@@ -178,6 +178,10 @@ public class FilmService {
     }
 
     public void deleteFilm(Long id) {
+        Film film = filmStorage.getFilmById(id);
+        if (film == null) {
+            throw new NotFoundException("Такого фильма нет в списке!");
+        }
         filmStorage.deleteFilm(id);
     }
 }
