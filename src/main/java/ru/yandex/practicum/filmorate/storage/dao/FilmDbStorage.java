@@ -84,6 +84,14 @@ public class FilmDbStorage implements FilmStorage {
             GROUP BY f.id
             ORDER BY COUNT(fl.films_id) DESC
             """;
+    private static final String GET_COMMON_FILMS = """
+            SELECT f.*
+            FROM films f
+            JOIN films_likes fl1 ON f.id = fl1.films_id AND fl1.users_id = ?
+            JOIN films_likes fl2 ON f.id = fl2.films_id AND fl2.users_id = ?
+            group by ID, NAME, DESCRIPTION, RELEASEDATE, DURATION
+            ORDER BY count(fl2.FILMS_ID) desc;
+            """;
 
     @Override
     public Film getFilmById(Long id) {
@@ -270,5 +278,12 @@ public class FilmDbStorage implements FilmStorage {
 
         return jdbcTemplate.query(finalQuery, new FilmRowMapper(jdbcTemplate), params.toArray());
     }
-}
 
+    public Collection<Film> getCommonFilms(Long userId, Long friendId) {
+        return jdbcTemplate.query(
+                GET_COMMON_FILMS,
+                new FilmRowMapper(jdbcTemplate),
+                userId,
+                friendId);
+    }
+}
