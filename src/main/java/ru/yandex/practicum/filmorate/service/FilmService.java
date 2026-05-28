@@ -178,11 +178,8 @@ public class FilmService {
     }
 
     public void deleteFilm(Long id) {
-        try {
-            filmStorage.getFilmById(id);
-        } catch (EmptyResultDataAccessException | ValidationException e) {
+        if (filmStorage.getFilmById(id) == null) {
             throw new NotFoundException("Такого фильма нет в списке!");
         }
-        filmStorage.deleteFilm(id);
     }
 }
